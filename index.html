@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>asol bank</title>
+<meta name="theme-color" content="#0E4D3C">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+/* ====== EDIT THESE ====== */
+const SHEET_CSV_URL = "";               // paste your "Publish to web" CSV link here
+const ACCOUNT_NAME  = "Account Holder"; // brother's name
+const ACCOUNT_NO    = "0001-0001";      // any account number you like
+const FD_LOCK_MONTHS = 6;               // same as the sheet setting
+</script>
+<style>
+:root{
+  --green:#0E4D3C;--green2:#16654F;--gold:#C9A227;
+  --bg:#EEF2F0;--card:#fff;--text:#1A2421;--muted:#5E6E68;--line:#D9E1DD;
+  --plus:#1B7F4B;--minus:#B3261E;--loan:#A35C00;--fd:#1F5FA8;color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0F1614;--card:#18221F;--text:#E6EEEA;--muted:#93A39C;--line:#2A3632;
+  --plus:#5BC98C;--minus:#F08A80;--loan:#E9A54A;--fd:#7DB3F0;color-scheme:dark;
+}}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);-webkit-tap-highlight-color:transparent}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.seal{width:34px;height:34px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-weight:700}
+.brand{font-weight:700;font-size:1.1rem}
+.cover{background:var(--green);color:#F4F7F5;border-radius:18px;padding:22px 20px;position:relative;overflow:hidden}
+.cover::after{content:"asol";position:absolute;right:-8px;bottom:-28px;font-size:7rem;font-weight:800;color:rgba(255,255,255,.06);pointer-events:none}
+.who{font-size:.85rem;opacity:.85}.who b{display:block;font-size:1.05rem;opacity:1;margin-bottom:2px}
+.bal{margin:18px 0 4px;font-size:.8rem;opacity:.8}
+.big{font-size:2.3rem;font-weight:700;font-variant-numeric:tabular-nums}
+.mini{display:flex;gap:10px;margin-top:16px}
+.mini div{flex:1;background:rgba(255,255,255,.1);border-radius:12px;padding:10px}
+.mini span{display:block;font-size:.72rem;opacity:.8}.mini b{font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:6px;margin:20px 0 12px}
+.tabs button,.chips button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:8px 14px}
+.tabs button.on,.chips button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px;scrollbar-width:none}
+.chips button{flex:none}
+h2{font-size:1rem;margin:4px 0 10px}
+.list{background:var(--card);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.tx{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;padding:12px 14px;border-top:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 62px}
+.tx:first-child{border-top:0}
+.sl{color:var(--muted);font-size:.8rem;padding-top:2px;min-width:20px}
+.d1{font-weight:600}.d2{font-size:.78rem;color:var(--muted);margin-top:2px}
+.amt{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amt small{display:block;font-weight:400;font-size:.75rem;color:var(--muted)}
+.plus{color:var(--plus)}.minus{color:var(--minus)}.loan{color:var(--loan)}.fdc{color:var(--fd)}
+.totals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.totals div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.totals span{display:block;font-size:.75rem;color:var(--muted)}.totals b{font-variant-numeric:tabular-nums}
+.more{display:block;width:100%;margin-top:10px;font:inherit;background:none;border:0;color:var(--green2);font-weight:600;padding:8px}
+@media (prefers-color-scheme:dark){.more{color:#6FD1A8}}
+.msg{padding:20px;text-align:center;color:var(--muted);font-size:.9rem}
+.foot{text-align:center;font-size:.72rem;color:var(--muted);margin-top:24px}
+button{cursor:pointer}button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:496px;margin:0 auto;
+  background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:none;gap:12px;align-items:center;
+  box-shadow:0 8px 30px rgba(0,0,0,.25);transform:translateY(140%);transition:transform .3s ease}
+.install.show{display:flex}.install.up{transform:none}
+.install img{width:44px;height:44px;border-radius:10px}
+.install p{flex:1;font-size:.85rem;color:var(--muted)}.install p b{display:block;color:var(--text);font-size:.95rem}
+.install .go{background:var(--green);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600}
+.install .x{background:none;border:0;color:var(--muted);font-size:1.3rem;padding:4px}
+@media (prefers-reduced-motion:reduce){.install{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="seal">a</div><div class="brand">asol bank limited</div></header>
+  <section class="cover">
+    <div class="who"><b id="name"></b>A/C <span id="acno"></span></div>
+    <div class="bal">Available balance</div>
+    <div class="big" id="sav">Tk —</div>
+    <div class="mini">
+      <div><span>Fixed deposit</span><b id="fd">—</b></div>
+      <div><span>Loan due</span><b id="due">—</b></div>
+    </div>
+  </section>
+  <nav class="tabs">
+    <button data-v="home" class="on">Balance</button>
+    <button data-v="full">Full statement</button>
+  </nav>
+  <main id="view"><div class="msg">Loading statement…</div></main>
+  <div class="foot" id="foot"></div>
+</div>
+
+<div class="install" id="install" role="dialog" aria-label="Install app">
+  <img src="icon-192.png" alt="">
+  <p><b>Install asol bank</b>Check your balance from the home screen.</p>
+  <button class="go" id="installGo">Install</button>
+  <button class="x" id="installX" aria-label="Not now">×</button>
+</div>
+
+<script>
+const DEMO = `Date,Type,Amount,Rate,Note,LI,PI,PP,Fee,SC,FC,Due,Sav,FD
+01-Dec-26,Deposit,30,,,,0,0,,30,0,0,30,0
+02-Dec-26,Deposit,30,,,,0,0,,30,0,0,60,0
+03-Dec-26,Deposit,30,,,,0,0,,30,0,0,90,0
+04-Dec-26,Withdraw,20,,,,,,0,-20,0,0,70,0
+05-Dec-26,Loan,10,,,1,,,,,,11,70,0
+06-Dec-26,Deposit,2,,,,1,1,,0,1,9,70,1
+,Withdraw,70,,,,,,0,-70,0,9,0,1
+,Deposit,30,,,,0,9,,21,0,0,21,1`;
+
+const $ = id => document.getElementById(id);
+const fmt = new Intl.NumberFormat("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const tk = n => "Tk " + fmt.format(n);
+const num = s => { s=(s||"").replace(/[^\d.\-]/g,""); return s===""||s==="-"?0:parseFloat(s)||0; };
+const MON = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function toDate(s){
+  s=(s||"").trim(); if(!s) return null;
+  let m=s.match(/^(\d{1,2})[-\s\/]([A-Za-z]{3})[a-z]*[-\s\/](\d{2,4})$/);
+  if(m){ let y=+m[3]; if(y<100) y+=2000; return new Date(y,MON[m[2].toLowerCase()],+m[1]); }
+  m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if(m) return new Date(+m[3],+m[2]-1,+m[1]);
+  const d=new Date(s); return isNaN(d)?null:d;
+}
+const dstr = d => d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+
+function parseCSV(t){
+  const rows=[];let r=[],f="",q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){ if(c=='"'){ if(t[i+1]=='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c=='"') q=true;
+    else if(c==','){r.push(f);f="";}
+    else if(c=='\n'||c=='\r'){ if(c=='\r'&&t[i+1]=='\n')i++; r.push(f);rows.push(r);r=[];f=""; }
+    else f+=c;
+  }
+  if(f||r.length){r.push(f);rows.push(r);}
+  return rows;
+}
+
+let TX=[], filter="all", view="home", cache={};
+
+function load(csv){
+  TX = parseCSV(csv).slice(1).filter(r=>(r[1]||"").trim()).map((r,i)=>({
+    sl:i+1, date:r[0]||"—", type:r[1].trim(), amt:num(r[2]), note:r[4]||"",
+    li:num(r[5]), pi:num(r[6]), pp:num(r[7]), fee:num(r[8]),
+    fc:num(r[10]), due:num(r[11]), sav:num(r[12]), fd:num(r[13])
+  }));
+  cache={};
+  const last = TX[TX.length-1] || {sav:0,fd:0,due:0};
+  $("sav").textContent=tk(last.sav); $("fd").textContent=tk(last.fd); $("due").textContent=tk(last.due);
+  render();
+}
+
+function row(t){
+  let d1,d2="",cls,sign,amt=t.amt;
+  if(t.type=="Deposit"){ d1="Cash deposit";cls="plus";sign="+";
+    if(t.pi||t.pp) d2=`Loan repaid ${tk(t.pp+t.pi)} (interest ${tk(t.pi)} to FD)`; }
+  else if(t.type=="Withdraw"){ d1="Cash withdrawal";cls="minus";sign="−"; if(t.fee) d2=`Fee ${tk(t.fee)} to FD`; }
+  else if(t.type=="Loan"){ d1="Loan taken";cls="loan";sign=""; d2=`Interest ${tk(t.li)} · Due ${tk(t.due)}`; }
+  else { d1="Fixed deposit released";cls="plus";sign="+";amt=-t.fc; }
+  if(t.note) d2+=(d2?" · ":"")+t.note;
+  return `<div class="tx"><div class="sl">${t.sl}</div><div><div class="d1">${d1}</div><div class="d2">${t.date}${d2?" · "+d2:""}</div></div><div class="amt ${cls}">${sign}${tk(amt)}<small>Bal ${tk(t.sav)}</small></div></div>`;
+}
+function fdRow(t,n){
+  let d1, cls = t.fc>0?"fdc":"minus";
+  if(t.type=="Deposit") d1="Loan interest";
+  else if(t.type=="Withdraw") d1="Withdrawal fee";
+  else d1="Moved to savings";
+  return `<div class="tx"><div class="sl">${n}</div><div><div class="d1">${d1}</div><div class="d2">${t.date}</div></div><div class="amt ${cls}">${t.fc>0?"+":"−"}${tk(Math.abs(t.fc))}<small>FD ${tk(t.fd)}</small></div></div>`;
+}
+
+const sum=(a,k)=>a.reduce((s,t)=>s+t[k],0);
+
+function fdUnlock(){
+  const last=TX[TX.length-1]; if(!last||last.fd<=0) return "No FD yet";
+  let start=0; TX.forEach((t,i)=>{ if(t.type=="FD Release") start=i+1; });
+  const first=TX.slice(start).find(t=>t.fc>0); const d=first&&toDate(first.date);
+  if(!d) return "—";
+  const u=new Date(d); u.setMonth(u.getMonth()+FD_LOCK_MONTHS);
+  return new Date()>=u ? "Ready now" : dstr(u);
+}
+
+function build(f){
+  if(cache[f]) return cache[f];
+  const chip=(k,l)=>`<button data-f="${k}" class="${f==k?"on":""}">${l}</button>`;
+  const chips=`<div class="chips">${chip("all","All")}${chip("dep","Deposits")}${chip("wd","Withdrawals")}${chip("loan","Loans")}${chip("fd","Fixed deposit")}</div>`;
+  let list, tot="", body;
+  if(f=="fd"){
+    list=TX.filter(t=>t.fc);
+    const inI=sum(list.filter(t=>t.type=="Deposit"),"fc"), inF=sum(list.filter(t=>t.type=="Withdraw"),"fc");
+    const out=-sum(list.filter(t=>t.type=="FD Release"),"fc");
+    tot=`<div><span>FD balance</span><b>${tk(TX[TX.length-1].fd)}</b></div><div><span>Unlocks on</span><b>${fdUnlock()}</b></div>
+         <div><span>From loan interest</span><b>${tk(inI)}</b></div><div><span>From withdrawal fees</span><b>${tk(inF)}</b></div>
+         <div><span>Moved to savings</span><b>${tk(out)}</b></div>`;
+    body=list.length?list.map((t,i)=>fdRow(t,i+1)).join(""):'<div class="msg">No fixed deposit entries yet.</div>';
+  } else {
+    list={all:TX,dep:TX.filter(t=>t.type=="Deposit"),wd:TX.filter(t=>t.type=="Withdraw"),loan:TX.filter(t=>t.type=="Loan"||t.pi||t.pp)}[f];
+    if(f=="dep") tot=`<div><span>Total deposited</span><b>${tk(sum(list,"amt"))}</b></div><div><span>Deposits</span><b>${list.length}</b></div>`;
+    if(f=="wd") tot=`<div><span>Total withdrawn</span><b>${tk(sum(list,"amt"))}</b></div><div><span>Fees paid</span><b>${tk(sum(list,"fee"))}</b></div>`;
+    if(f=="loan"){const L=TX.filter(t=>t.type=="Loan");
+      tot=`<div><span>Total loan taken</span><b>${tk(sum(L,"amt"))}</b></div><div><span>Interest charged</span><b>${tk(sum(L,"li"))}</b></div>
+           <div><span>Repaid so far</span><b>${tk(sum(TX,"pp")+sum(TX,"pi"))}</b></div><div><span>Loan due now</span><b>${tk(TX[TX.length-1].due)}</b></div>`;}
+    body=list.length?list.map(row).join(""):'<div class="msg">Nothing here yet.</div>';
+  }
+  return cache[f]=`${chips}${tot?`<div class="totals">${tot}</div>`:""}<div class="list">${body}</div>`;
+}
+
+function render(){
+  const v=$("view");
+  if(!TX.length){ v.innerHTML='<div class="msg">No transactions yet.</div>'; return; }
+  if(view=="home"){
+    v.innerHTML=`<h2>Recent transactions</h2><div class="list">${TX.slice(-3).reverse().map(row).join("")}</div><button class="more" data-go="full">See full statement</button>`;
+  } else v.innerHTML=build(filter);
+}
+$("view").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.f){ filter=b.dataset.f; render(); }
+  if(b.dataset.go) go(b.dataset.go);
+});
+function go(x){ view=x; document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v==x)); render(); scrollTo(0,0); }
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+$("name").textContent=ACCOUNT_NAME; $("acno").textContent=ACCOUNT_NO;
+
+/* ---- data: show saved copy instantly, then refresh ---- */
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+if(!SHEET_CSV_URL){ load(DEMO); $("foot").textContent="Demo data — add your sheet link to show live data."; }
+else{
+  const saved=store.get("asol-csv");
+  if(saved){ load(saved); $("foot").textContent="Updating…"; }
+  fetch(SHEET_CSV_URL+(SHEET_CSV_URL.includes("?")?"&":"?")+"t="+Date.now())
+    .then(r=>{ if(!r.ok) throw 0; return r.text(); })
+    .then(t=>{ if(t!==saved){ store.set("asol-csv",t); load(t); } store.set("asol-time",Date.now()); $("foot").textContent="Updated "+new Date().toLocaleString("en-GB"); })
+    .catch(()=>{
+      if(saved){ const ts=+store.get("asol-time"); $("foot").textContent="Offline — showing data from "+(ts?new Date(ts).toLocaleString("en-GB"):"last visit"); }
+      else $("view").innerHTML='<div class="msg">Couldn’t load the sheet. Check the CSV link and that the Ledger sheet is published to the web.</div>';
+    });
+}
+
+/* ---- web app install ---- */
+if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));
+let deferred=null;
+const standalone=matchMedia("(display-mode: standalone)").matches;
+addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault(); deferred=e;
+  const snooze=+store.get("asol-snooze")||0;
+  if(standalone||Date.now()<snooze) return;
+  const box=$("install"); box.classList.add("show"); requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add("up")));
+});
+function hideInstall(){ const b=$("install"); b.classList.remove("up"); setTimeout(()=>b.classList.remove("show"),300); }
+$("installGo").onclick=async()=>{ if(!deferred) return; deferred.prompt(); await deferred.userChoice; deferred=null; hideInstall(); };
+$("installX").onclick=()=>{ store.set("asol-snooze",Date.now()+3*864e5); hideInstall(); };
+addEventListener("appinstalled",hideInstall);
+</script>
+</body>
+</html>
