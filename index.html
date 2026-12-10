@@ -10,9 +10,9 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>
 /* ====== EDIT THESE ====== */
-const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1Y9LJTect3BPQSJzxJ6Mwxz-bfFgnMKeP4CTYJBxPNg8/gviz/tq?tqx=out:csv&sheet=Ledger";               // paste your "Publish to web" CSV link here
-const ACCOUNT_NAME  = "aesthetic badhon"; // brother's name
-const ACCOUNT_NO    = "0069999600";      // any account number you like
+const SHEET_CSV_URL = "";               // paste your "Publish to web" CSV link here
+const ACCOUNT_NAME  = "Account Holder"; // brother's name
+const ACCOUNT_NO    = "0001-0001";      // any account number you like
 const FD_LOCK_MONTHS = 6;               // same as the sheet setting
 </script>
 <style>
@@ -193,7 +193,7 @@ function build(f){
     tot=`<div><span>FD balance</span><b>${tk(TX[TX.length-1].fd)}</b></div><div><span>Unlocks on</span><b>${fdUnlock()}</b></div>
          <div><span>From loan interest</span><b>${tk(inI)}</b></div><div><span>From withdrawal fees</span><b>${tk(inF)}</b></div>
          <div><span>Moved to savings</span><b>${tk(out)}</b></div>`;
-    body=list.length?list.map((t,i)=>fdRow(t,i+1)).join(""):'<div class="msg">No fixed deposit entries yet.</div>';
+    body=list.length?list.map((t,i)=>fdRow(t,i+1)).reverse().join(""):'<div class="msg">No fixed deposit entries yet.</div>';
   } else {
     list={all:TX,dep:TX.filter(t=>t.type=="Deposit"),wd:TX.filter(t=>t.type=="Withdraw"),loan:TX.filter(t=>t.type=="Loan"||t.pi||t.pp)}[f];
     if(f=="dep") tot=`<div><span>Total deposited</span><b>${tk(sum(list,"amt"))}</b></div><div><span>Deposits</span><b>${list.length}</b></div>`;
@@ -201,7 +201,7 @@ function build(f){
     if(f=="loan"){const L=TX.filter(t=>t.type=="Loan");
       tot=`<div><span>Total loan taken</span><b>${tk(sum(L,"amt"))}</b></div><div><span>Interest charged</span><b>${tk(sum(L,"li"))}</b></div>
            <div><span>Repaid so far</span><b>${tk(sum(TX,"pp")+sum(TX,"pi"))}</b></div><div><span>Loan due now</span><b>${tk(TX[TX.length-1].due)}</b></div>`;}
-    body=list.length?list.map(row).join(""):'<div class="msg">Nothing here yet.</div>';
+    body=list.length?list.map(row).reverse().join(""):'<div class="msg">Nothing here yet.</div>';
   }
   return cache[f]=`${chips}${tot?`<div class="totals">${tot}</div>`:""}<div class="list">${body}</div>`;
 }
