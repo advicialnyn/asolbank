@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>
 /* ====== EDIT THESE ====== */
-const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1joQrTrO2MxxHXWNjB2dq54FNXIMCzl8s1wxubi6c0RA/gviz/tq?tqx=out:csv&sheet=Ledger";               // paste your "Publish to web" CSV link here
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1_koBsflz-peooDMgQAA21bZuA2DsxVgMavQBbiZvm9k/gviz/tq?tqx=out:csv&sheet=Ledger";               // paste your "Publish to web" CSV link here
 const ACCOUNT_NAME  = "aesthetic badhon"; // brother's name
 const ACCOUNT_NO    = "0069999600";      // any account number you like
 const FD_LOCK_MONTHS = 6;               // same as the sheet setting
@@ -40,6 +40,12 @@ header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
 .mini{display:flex;gap:10px;margin-top:16px}
 .mini div{flex:1;background:rgba(255,255,255,.1);border-radius:12px;padding:10px}
 .mini span{display:block;font-size:.72rem;opacity:.8}.mini b{font-variant-numeric:tabular-nums}
+.limit{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:10px;background:rgba(255,255,255,.1);border:0;border-radius:12px;padding:12px 14px;color:inherit;font:inherit;text-align:left}
+.limit span{font-size:.72rem;opacity:.8;display:block}.limit b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.limit i{font-style:normal;opacity:.8;transition:transform .2s}.limit[aria-expanded=true] i{transform:rotate(180deg)}
+.limbox{margin-top:8px;background:rgba(255,255,255,.08);border-radius:12px;padding:4px 14px}
+.limbox div{display:flex;justify-content:space-between;padding:8px 0;font-size:.88rem;font-variant-numeric:tabular-nums}
+.limbox div+div{border-top:1px solid rgba(255,255,255,.12)}.limbox .tot{font-weight:700}
 .tabs{display:flex;gap:6px;margin:20px 0 12px}
 .tabs button,.chips button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:8px 14px}
 .tabs button.on,.chips button.on{background:var(--green);color:#fff;border-color:var(--green)}
@@ -84,6 +90,13 @@ button{cursor:pointer}button:focus-visible{outline:2px solid var(--gold);outline
       <div><span>Fixed deposit</span><b id="fd">—</b></div>
       <div><span>Loan due</span><b id="due">—</b></div>
     </div>
+    <button class="limit" id="limBtn" aria-expanded="false" aria-controls="limBox"><div><span>Loan limit</span><b id="lim">—</b></div><i>▾</i></button>
+    <div class="limbox" id="limBox" hidden>
+      <div><span>Loan taken</span><b id="lPrin">—</b></div>
+      <div><span>Interest</span><b id="lInt">—</b></div>
+      <div class="tot"><span>Total due</span><b id="lDue">—</b></div>
+      <div><span>Can still borrow</span><b id="lLeft">—</b></div>
+    </div>
   </section>
   <nav class="tabs">
     <button data-v="home" class="on">Balance</button>
@@ -103,6 +116,7 @@ button{cursor:pointer}button:focus-visible{outline:2px solid var(--gold);outline
 <script>
 const DEMO = `Date,Type,Amount,Rate,Note,LI,PI,PP,Fee,SC,FC,Due,Sav,FD
 01-Dec-26,Deposit,30,,,,0,0,,30,0,0,30,0
+07-Dec-26,Limit Set,50,,,,,,,,,0,30,0
 02-Dec-26,Deposit,30,,,,0,0,,30,0,0,60,0
 03-Dec-26,Deposit,30,,,,0,0,,30,0,0,90,0
 04-Dec-26,Withdraw,20,,,,,,0,-20,0,0,70,0
@@ -138,10 +152,12 @@ function parseCSV(t){
   return rows;
 }
 
-let TX=[], filter="all", view="home", cache={};
+let extra=0, TX=[], filter="all", view="home", cache={};
 
 function load(csv){
-  TX = parseCSV(csv).slice(1).filter(r=>(r[1]||"").trim()).map((r,i)=>({
+  const rows=parseCSV(csv).slice(1).filter(r=>(r[1]||"").trim());
+  extra=0; rows.forEach(r=>{ if(r[1].trim()=="Limit Set") extra=num(r[2]); });
+  TX = rows.filter(r=>r[1].trim()!="Limit Set").map((r,i)=>({
     sl:i+1, date:r[0]||"—", type:r[1].trim(), amt:num(r[2]), note:r[4]||"",
     li:num(r[5]), pi:num(r[6]), pp:num(r[7]), fee:num(r[8]),
     fc:num(r[10]), due:num(r[11]), sav:num(r[12]), fd:num(r[13])
@@ -149,6 +165,9 @@ function load(csv){
   cache={};
   const last = TX[TX.length-1] || {sav:0,fd:0,due:0};
   $("sav").textContent=tk(last.sav); $("fd").textContent=tk(last.fd); $("due").textContent=tk(last.due);
+  const prin=Math.max(0,sum(TX.filter(t=>t.type=="Loan"),"amt")-sum(TX,"pp")), int=Math.max(0,sum(TX,"li")-sum(TX,"pi")), lim=last.sav+extra;
+  $("lim").textContent=tk(lim); $("lPrin").textContent=tk(prin); $("lInt").textContent=tk(int);
+  $("lDue").textContent=tk(last.due); $("lLeft").textContent=tk(Math.max(0,lim-last.due));
   render();
 }
 
@@ -221,6 +240,7 @@ $("view").addEventListener("click",e=>{
 });
 function go(x){ view=x; document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v==x)); render(); scrollTo(0,0); }
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+$("limBtn").onclick=()=>{ const o=$("limBox").hidden; $("limBox").hidden=!o; $("limBtn").setAttribute("aria-expanded",o); };
 $("name").textContent=ACCOUNT_NAME; $("acno").textContent=ACCOUNT_NO;
 
 /* ---- data: show saved copy instantly, then refresh ---- */
