@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>
 /* ====== EDIT THESE ====== */
-const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1Y9LJTect3BPQSJzxJ6Mwxz-bfFgnMKeP4CTYJBxPNg8/gviz/tq?tqx=out:csv&sheet=Ledger";               // paste your "Publish to web" CSV link here
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1joQrTrO2MxxHXWNjB2dq54FNXIMCzl8s1wxubi6c0RA/gviz/tq?tqx=out:csv&sheet=Ledger";               // paste your "Publish to web" CSV link here
 const ACCOUNT_NAME  = "aesthetic badhon"; // brother's name
 const ACCOUNT_NO    = "0069999600";      // any account number you like
 const FD_LOCK_MONTHS = 6;               // same as the sheet setting
@@ -154,7 +154,7 @@ function load(csv){
 
 function row(t){
   let d1,d2="",cls,sign,amt=t.amt;
-  if(t.type=="Deposit"){ d1="Cash deposit";cls="plus";sign="+";
+  if(isDep(t)){ d1=t.type=="Deposit"?"Cash deposit":t.type;cls="plus";sign="+";
     if(t.pi||t.pp) d2=`Loan repaid ${tk(t.pp+t.pi)} (interest ${tk(t.pi)} to FD)`; }
   else if(t.type=="Withdraw"){ d1="Cash withdrawal";cls="minus";sign="−"; if(t.fee) d2=`Fee ${tk(t.fee)} to FD`; }
   else if(t.type=="Loan"){ d1="Loan taken";cls="loan";sign=""; d2=`Interest ${tk(t.li)} · Due ${tk(t.due)}`; }
@@ -164,12 +164,13 @@ function row(t){
 }
 function fdRow(t,n){
   let d1, cls = t.fc>0?"fdc":"minus";
-  if(t.type=="Deposit") d1="Loan interest";
+  if(isDep(t)) d1="Loan interest";
   else if(t.type=="Withdraw") d1="Withdrawal fee";
   else d1="Moved to savings";
   return `<div class="tx"><div class="sl">${n}</div><div><div class="d1">${d1}</div><div class="d2">${t.date}</div></div><div class="amt ${cls}">${t.fc>0?"+":"−"}${tk(Math.abs(t.fc))}<small>FD ${tk(t.fd)}</small></div></div>`;
 }
 
+const isDep=t=>t.type=="Deposit"||t.type=="Reading earned"||t.type=="Earned elsewhere";
 const sum=(a,k)=>a.reduce((s,t)=>s+t[k],0);
 
 function fdUnlock(){
@@ -188,15 +189,15 @@ function build(f){
   let list, tot="", body;
   if(f=="fd"){
     list=TX.filter(t=>t.fc);
-    const inI=sum(list.filter(t=>t.type=="Deposit"),"fc"), inF=sum(list.filter(t=>t.type=="Withdraw"),"fc");
+    const inI=sum(list.filter(isDep),"fc"), inF=sum(list.filter(t=>t.type=="Withdraw"),"fc");
     const out=-sum(list.filter(t=>t.type=="FD Release"),"fc");
     tot=`<div><span>FD balance</span><b>${tk(TX[TX.length-1].fd)}</b></div><div><span>Unlocks on</span><b>${fdUnlock()}</b></div>
          <div><span>From loan interest</span><b>${tk(inI)}</b></div><div><span>From withdrawal fees</span><b>${tk(inF)}</b></div>
          <div><span>Moved to savings</span><b>${tk(out)}</b></div>`;
     body=list.length?list.map((t,i)=>fdRow(t,i+1)).reverse().join(""):'<div class="msg">No fixed deposit entries yet.</div>';
   } else {
-    list={all:TX,dep:TX.filter(t=>t.type=="Deposit"),wd:TX.filter(t=>t.type=="Withdraw"),loan:TX.filter(t=>t.type=="Loan"||t.pi||t.pp)}[f];
-    if(f=="dep") tot=`<div><span>Total deposited</span><b>${tk(sum(list,"amt"))}</b></div><div><span>Deposits</span><b>${list.length}</b></div>`;
+    list={all:TX,dep:TX.filter(isDep),wd:TX.filter(t=>t.type=="Withdraw"),loan:TX.filter(t=>t.type=="Loan"||t.pi||t.pp)}[f];
+    if(f=="dep") tot=`<div><span>Total deposited</span><b>${tk(sum(list,"amt"))}</b></div><div><span>Deposits</span><b>${list.length}</b></div><div><span>Reading earned</span><b>${tk(sum(list.filter(t=>t.type=="Reading earned"),"amt"))}</b></div><div><span>Earned elsewhere</span><b>${tk(sum(list.filter(t=>t.type=="Earned elsewhere"),"amt"))}</b></div>`;
     if(f=="wd") tot=`<div><span>Total withdrawn</span><b>${tk(sum(list,"amt"))}</b></div><div><span>Fees paid</span><b>${tk(sum(list,"fee"))}</b></div>`;
     if(f=="loan"){const L=TX.filter(t=>t.type=="Loan");
       tot=`<div><span>Total loan taken</span><b>${tk(sum(L,"amt"))}</b></div><div><span>Interest charged</span><b>${tk(sum(L,"li"))}</b></div>
